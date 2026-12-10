@@ -17,13 +17,14 @@
 	color(65bp)=(violet); color(75bp)=(purple); color(100bp)=(purple)
 }
 
+\newbox\internal@titlebox%
+\newbox\internal@subtitlebox%
+\newbox\internal@authorinstbox%
+\newbox\internal@datebox%
+%
 \setbeamertemplate{title page}{%
 	\let\beamer@andtitle\beamer@andother%
 	\let\beamer@andinst\beamer@andother%
-	\newbox\internal@titlebox%
-	\newbox\internal@subtitlebox%
-	\newbox\internal@authorinstbox%
-	\newbox\internal@datebox%
 	%
 	\setbox\internal@titlebox\hbox to \linewidth{%
 		\usebeamerfont*{title}%
@@ -79,12 +80,13 @@
 
 \def\progressbarht{2pt}
 \newlength{\progressbarwd}
+%
+\newbox\internal@titlebox%
+\newbox\internal@subtitlebox%
+\newbox\internal@pagecountbox%
+%
 \setbeamertemplate{frametitle}{%
 	\nointerlineskip%
-	%
-	\newbox\internal@titlebox%
-	\newbox\internal@subtitlebox%
-	\newbox\internal@pagecountbox%
 	%
 	\setbox\internal@titlebox\vbox to 1.8em{\vfil\hbox{\hspace*{2.5mm}\usebeamerfont{frametitle}\strut\insertframetitle}\vfil}%
 	\setbox\internal@subtitlebox\vbox to 1.8em{\vfil\hbox{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\strut\insertframesubtitle\hspace*{3mm}}\vfil}%
@@ -121,6 +123,10 @@
 }
 \setbeamertemplate{frametitle continuation}[from second][\insertcontinuationtext]
 
+\newbox\internal@authorbox%
+\newbox\internal@titlebox%
+\newbox\internal@pagebox%
+%
 \setbeamertemplate{footline}{%
 	\nointerlineskip%
 	%
@@ -129,9 +135,6 @@
 		}}%
 
 	\begin{beamercolorbox}[wd=\paperwidth,ht=2.75ex,dp=1.5ex]{footline}
-		\newbox\internal@authorbox%
-		\newbox\internal@titlebox%
-		\newbox\internal@pagebox%
 		%
 		\setbox\internal@authorbox\vbox to 1.5ex{\vfil\hbox to .28\paperwidth{\hfil\insertshortauthor\hfil}\vfil}%
 		\setbox\internal@titlebox\vbox to 1.5ex{\vfil\hbox{\insertshorttitle}\vfil}%
@@ -143,12 +146,21 @@
 				\fi\vfil}%
 		%
 		% \hspace*{1mm}%
-		\box\internal@authorbox%
-		\hfill%
-		\box\internal@titlebox%
-		\hfill%
-		\box\internal@pagebox%
-		\hspace*{1.5mm}%
+		\ifdim\wd\internal@titlebox>\dimexpr\paperwidth-2\wd\internal@authorbox-2em\relax%
+			% switch to alternative layout so that the title and author don't overlap
+			\box\internal@authorbox\hfil%
+			\box\internal@titlebox\hfil%
+			\box\internal@pagebox\hspace*{1.5mm}%
+		\else%
+			\hbox to \paperwidth{%
+				\rlap{\box\internal@authorbox}%
+				\hfil%
+				\box\internal@titlebox%
+				\hfil%
+				\llap{\box\internal@pagebox}%
+				\hspace*{1.5mm}%
+			}
+		\fi
 	\end{beamercolorbox}%
 }
 
